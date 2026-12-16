@@ -68,15 +68,3 @@ Commande utilisée : `python3 benchmark.py -t 60` (temps limite de 60 s par exé
 
 - **Temps total :** HSP est plus rapide sur tous les problèmes (de ×1,7 à ×180 ; ex. gripper p02 : 0,16 s contre 29,1 s). HSP résout aussi plus de problèmes (27/28 contre 22/28) : le planificateur SAT dépasse le temps limite dès les problèmes moyens de depots et gripper. La taille de la formule croît avec l'horizon, et les clauses d'exclusion mutuelle sont en O(n·|A|²).
 - **Longueur du plan :** les plans de HSP sont toujours plus courts ou égaux (ex. logistics p05 : 17 contre 32). Le doublement de l'horizon (1, 2, 4, 8, 16, 32…) fait que la formule est satisfaite pour un horizon pouvant aller jusqu'à deux fois la longueur minimale, et le solveur SAT n'a aucune raison de choisir le plan le plus court dans cette borne.
-
----
-
-## Exercice 2 : Encodage SAT
-
-**Question :** une formule 3SAT aléatoire encodée en problème de planification, puis réencodée en SAT par le planificateur, sera-t-elle plus difficile, plus facile, ou de difficulté équivalente ?
-
-**Réponse : elle sera plus difficile (ou au mieux équivalente), jamais plus facile.**
-
-- **Elle ne peut pas être plus facile.** La formule produite par le planificateur est satisfiable si et seulement si la formule d'origine l'est : la difficulté intrinsèque de l'instance d'origine est conservée. L'encodage n'ajoute aucune information qui aiderait à trouver une affectation.
-- **Elle est en pratique plus difficile.** L'encodage multiplie les variables (chaque fluent et chaque action dupliqués à chaque étape) et les clauses (actions, axiomes de cadre, exclusions mutuelles en O(n·|A|²)). Une grande partie de ces variables est déterminée par propagation unitaire, mais le solveur doit tout de même les traiter. De plus, le planificateur résout une suite de formules (horizons 1, 2, 4…) avant d'atteindre un horizon suffisant.
-- **Effet sur la transition de phase.** La formule encodée est structurée, pas aléatoire : son propre ratio clauses/variables n'a pas de sens vis-à-vis du seuil 4,27. La difficulté reste gouvernée par le ratio `r` de la formule d'origine : le profil « facile-difficile-facile » est conservé, avec un pic toujours autour de `r ≈ 4,27`. En revanche, le coût de l'encodage s'ajoute partout, ce qui rend même les instances « faciles » (r faible ou r élevé) plus coûteuses que l'instance d'origine. Pour r élevé, la formule d'origine est insatisfiable : le planificateur doit alors prouver l'absence de plan pour chaque horizon, ce qui est bien plus coûteux que de réfuter directement la formule d'origine.
