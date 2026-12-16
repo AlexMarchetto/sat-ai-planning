@@ -41,3 +41,20 @@ Options:
 
 At the end, the plan found is checked with VAL: `VAL: the plan is VALID` or
 `VAL: the plan is INVALID` (followed by the reason given by VAL).
+
+## Benchmark SAT vs HSP
+
+`benchmark.py` (Python 3 + matplotlib) runs the SAT planner and HSP (PDDL4J A*)
+on the 4 benchmark domains, records the total runtime and the makespan in
+`results/results.csv`, and draws the 8 figures in `results/figures/` (also
+gathered in `results/figures/all_figures.pdf`).
+
+```bash
+python3 benchmark.py                  # all domains, timeout 300 s per run
+python3 benchmark.py -t 60 -n 5       # 60 s timeout, 5 first problems per domain
+python3 benchmark.py -d gripper       # one domain only
+python3 benchmark.py --plot-only      # redraw the figures from the CSV
+```
+
+An interrupted run can be resumed: the runs already in the CSV are skipped
+(`--force` to redo them).
